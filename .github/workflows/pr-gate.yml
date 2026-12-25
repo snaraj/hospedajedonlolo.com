@@ -161,7 +161,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: '1.26.10'
+          go-version: '1.26.12'
           check-latest: false
           cache: false
       - name: Verify application toolchain
@@ -170,7 +170,7 @@ jobs:
         # for this check alone and pass while the installed compiler is older.
         # Go is the whole toolchain: this repository has no Node and no npm.
         run: |
-          test "$(GOTOOLCHAIN=local go env GOVERSION)" = "go1.26.10"
+          test "$(GOTOOLCHAIN=local go env GOVERSION)" = "go1.26.12"
       - name: Test Go service with the embedded site
         env:
           GOTOOLCHAIN: local

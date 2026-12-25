@@ -2,7 +2,7 @@
 # each target; only the compile and the final stage are per-architecture.
 # Nothing in this file reads build arguments other than the target platform,
 # so the image is a pure function of the source tree.
-FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.26.10-trixie@sha256:a050dcceee6eb9bf110151662dfac7662f3bec40927c7dee48731e3d92083d42 AS backend-source
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:1.26.12-trixie@sha256:b2c8c53becd3d01a624909c470eb30447fd04bbdd6785b24dfc6ec9842f73045 AS backend-source
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly
 WORKDIR /src
 COPY go.mod ./
