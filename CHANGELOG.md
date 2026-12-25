@@ -7,6 +7,25 @@ Git, image, and GitHub Release tags use the exact plain `vX.Y.Z` form.
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-25
+
+### Security
+
+- The server is built with Go 1.26.12. The 0.1.7 image was built with Go
+  1.26.10, whose standard library has four high-severity vulnerabilities:
+  CVE-2026-97044, CVE-2026-97048, CVE-2026-97049 and CVE-2026-97053. Go's own
+  checker finds no call from this server to any of the four, but they failed
+  the weekly release audit and would have blocked the next release. The page
+  and the server's own code are unchanged (#22).
+
+### Changed
+
+- The GitHub Actions the workflows run move to setup-go v7.1.0,
+  dependency-review-action v5.0.1, CodeQL v4.39.7 and cosign-installer v4.1.4.
+  This carries Dependabot #18, #19, #20 and #21 under the signed release
+  identity. CodeQL goes past #20's v4.39.5 because v4.39.7 fixes a security
+  flaw in that action, in two inputs this repository does not set (#22).
+
 ## [0.1.7] - 2026-11-10
 
 ### Fixed

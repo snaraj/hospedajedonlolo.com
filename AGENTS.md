@@ -18,7 +18,7 @@ the owner. In order:
    verify remote facts directly (`gh pr view`, `git ls-remote`).
 3. Verify identity and tooling: `gh auth status` shows the owner's
    account; commits carry the noreply identity per "Commit identity
-   mechanics"; know CI's pinned toolchain (Go 1.26.10 — the gate verifies
+   mechanics"; know CI's pinned toolchain (Go 1.26.12 — the gate verifies
    it exactly). Go is the whole toolchain: there is no Node, no npm and no
    frontend build anywhere in this repository, and none may be added.
 4. Survey the live state yourself: `gh issue list`, `gh pr list` —
@@ -792,7 +792,7 @@ repair its own protection, an inexact receipt is an intentional Ready blocker.
   its published verdict, checksum-verified tool install with retried downloads, `trivy fs` and
   `trivy config` at HIGH/CRITICAL, actionlint, `gitleaks git` over full
   history, `gitleaks dir`), `dependency-review` (PRs only; fails on high
-  severity), `application` (toolchain pinned AND verified — Go 1.26.10;
+  severity), `application` (toolchain pinned AND verified — Go 1.26.12;
   gofmt/vet/tests/race; the coverage floor, reported in the step summary),
   `chart` (the three chart pin scripts; helm lint + render at
   `--kube-version v1.36.0`; the numeric VERSION ↔ numeric chart `version` ↔

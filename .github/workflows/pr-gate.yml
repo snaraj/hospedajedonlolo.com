@@ -144,7 +144,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Review dependency changes
-        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
 
@@ -159,9 +159,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.26.10'
+          go-version: '1.26.12'
           check-latest: false
           cache: false
       - name: Verify application toolchain
@@ -170,7 +170,7 @@ jobs:
         # for this check alone and pass while the installed compiler is older.
         # Go is the whole toolchain: this repository has no Node and no npm.
         run: |
-          test "$(GOTOOLCHAIN=local go env GOVERSION)" = "go1.26.10"
+          test "$(GOTOOLCHAIN=local go env GOVERSION)" = "go1.26.12"
       - name: Test Go service with the embedded site
         env:
           GOTOOLCHAIN: local
