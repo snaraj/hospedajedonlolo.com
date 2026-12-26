@@ -290,8 +290,10 @@ func TestNothingOnThePageWeakensItsReferrerPolicy(t *testing.T) {
 //   - older engines: the lightbox's scroll lock gains a class the script
 //     sets (style.css, scriptEdits), and the booking form falls back to the
 //     submit button last clicked where SubmitEvent.submitter is missing.
+//
+// Release 0.1.9 (issue #25) adds a native lazy-loading hint to the film.
 var exported = map[string]string{
-	"index.html":                    "8f6ac07afdb15fb70ebcf87715804d2b23ec3e5f312474c057764f099cec4155",
+	"index.html":                    "98291ca4a67d938f224e868919d7fd4155b2dcb9ca929b047b132f33dfe642e5",
 	"style.css":                     "5223dc42f87df1ae3a6e294246ef308df3fff408981da81eb56c1a52b29631b2",
 	"app.js":                        "7f6774ff4e6bf6a2036d5951794403f4f98375a48a3c4c73c9d4113613801e0b",
 	"assets/font-0.ttf":             "b0ae3e89a7d3ef2b1838bb4b1ceb0b17cc3435af061eee809d76aa623ff116e9",
@@ -653,8 +655,9 @@ func TestImagesDeclareTheirSizes(t *testing.T) {
 			t.Errorf("the tile showing %s opens %s in the lightbox", tile, full)
 		}
 	}
-	poster := startTags(page, "video")
-	if len(poster) != 1 || base(poster[0]["poster"]) != "aerial-1440" {
-		t.Errorf("the film's poster is %v", poster)
+	film := startTags(page, "video")
+	if len(film) != 1 || base(film[0]["poster"]) != "aerial-1440" ||
+		film[0]["loading"] != "lazy" || film[0]["preload"] != "none" {
+		t.Errorf("want a lazy aerial-1440 poster and no film preload, got %v", film)
 	}
 }
