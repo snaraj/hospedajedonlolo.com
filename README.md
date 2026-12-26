@@ -1,24 +1,28 @@
 # hospedajedonlolo.com
 
-The public page of Hospedaje Don Lolo, a family farm-stay on the road to the
-hot springs near Santa Rosa de Cabal, Colombia: one bilingual page (Spanish
-and English, opening in the visitor's browser language, with a switch)
-showing the rooms, the farm, a short film and an area
-map, with a booking form that hands the visitor's message to WhatsApp or to
-their own mail client.
+Hospedaje Don Lolo is a family farm-stay. Browse the rooms, photos and
+film on one page.
+The page uses the first Spanish or English preference in your browser and
+defaults to English if neither is listed. Use the language switch to change it.
+Select **Show the map** or a nearby place to load Google Maps.
 
-It is a single standard-library Go server. The page, its stylesheet, its
-script and its six fonts (`site/`) are embedded in the binary byte for byte,
-except two lines the owner asked for that pick the opening language;
-the fourteen photographs, fifteen smaller copies made from them for the tiles,
-the hero and the film's poster (`docs/media-derivatives.md`), and the film live
-on a read-only volume and are served at `/assets/<name>`. The page names every
-file it loads by its content address, `<name>.<sha256>.<ext>`, which the
-server answers immutable only while the digest is the file's own. Every one of those files is pinned by SHA-256 —
-the embedded ones in `site/site_test.go`, the volume ones in `site/media.go` —
-and the server refuses to start if the volume does not match, then serves
-the verified bytes from memory, with Range support for the film. There is no
-frontend build, no Node and no npm.
+To ask about a stay, enter your dates, guest count and room type. Choose
+WhatsApp or email, review the message and send it from the selected app.
+The booking form sends nothing to this server. The property confirms
+availability and rates separately.
+
+## How it works
+
+A Go server built with the standard library embeds the HTML, stylesheet,
+script and six fonts from `site/` byte for byte. A read-only volume holds
+fourteen photographs, fifteen smaller copies and the film. The server
+serves them at `/assets/<name>` and marks a content-addressed response
+immutable only when `<name>.<sha256>.<ext>` matches the file's digest.
+
+`site/site_test.go` pins the embedded files by SHA-256. The server checks
+the volume against `site/media.go` before starting and serves the verified
+bytes from memory, with Range support for the film. There is no frontend
+build, Node or npm.
 
 ## Run it locally
 
