@@ -7,6 +7,14 @@ Git, image, and GitHub Release tags use the exact plain `vX.Y.Z` form.
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-25
+
+### Changed
+
+- Browsers that support lazy video loading can wait until the film is near
+  the screen to download its poster. Visitors who stay near the top of the
+  page can skip that download entirely (#25).
+
 ## [0.1.8] - 2026-12-25
 
 ### Security
