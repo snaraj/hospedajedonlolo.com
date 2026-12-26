@@ -28,16 +28,17 @@ the owner. In order:
 
 ## Purpose and architecture
 
-hospedajedonlolo.com is the public page of Hospedaje Don Lolo, a family
-farm-stay near Santa Rosa de Cabal, Colombia: one bilingual (Spanish, with an
-English switch) static page — rooms, the farm, a film, an area map, and a
-booking form that hands the visitor's message to WhatsApp or to their own
-mail client. It is a single dependency-free Go binary — `cmd/server` over
-`internal/server` — that embeds the page, its stylesheet, its script and its
-six fonts from `site/` byte for byte (the script adds only the
-owner-requested language default), and serves fourteen photographs, fifteen
-smaller copies made from them (`docs/media-derivatives.md`) and one film from
-a read-only volume, each pinned by name, size and SHA-256 in `site/media.go`.
+hospedajedonlolo.com is a bilingual page for a family farm-stay. Visitors
+can browse rooms, photos and a film, load the area map on request and
+prepare a booking inquiry for WhatsApp or email. The script uses the first
+Spanish or English browser preference, defaults to English if neither is
+listed and lets the visitor switch languages.
+
+A single dependency-free Go binary (`cmd/server` over `internal/server`)
+embeds the page, stylesheet, script and six fonts from `site/` byte for byte.
+It serves fourteen photographs, fifteen smaller copies
+(`docs/media-derivatives.md`) and one film from a read-only volume. Each
+file on the volume is pinned by name, size and SHA-256 in `site/media.go`.
 The page names every file it loads by its content address,
 `<name>.<sha256>.<ext>`, served immutable only while the digest is the file's
 own. It ships as a distroless multi-arch container plus a Helm
@@ -70,9 +71,8 @@ Numbered for citation, repo-scoped, none negotiable in code:
    with the ACTING agent's own signature, exactly matching its agent
    label in the roster below (`- Fable5.1` ↔ `fable5.1`, `- Fable5` ↔ `fable5`,
    `- Sonnet5` ↔ `sonnet5`, `- Opus5.5` ↔ `opus5.5`, `- Opus5` ↔ `opus5`,
-   `- 5.6 Sol` ↔ `5.6-sol`) — never a fixed lane. This supersedes the
-   single-signature owner attribution decision of 2026-08-10;
-   `docs/agent-git-mechanics.md` records why it was superseded.
+   `- 5.6 Sol` ↔ `5.6-sol`) — never a fixed lane. See
+   `docs/agent-git-mechanics.md` for signing and verification.
 4. **Fail-closed doctrine — never weaken.** No security behavior may be
    made toggleable: no boolean, env var, build tag, or config field may
    silently disable signing, verification, probes, TLS, header policy, or
@@ -170,8 +170,8 @@ Numbered for citation, repo-scoped, none negotiable in code:
     It then serves only the bytes it verified, held in memory, so nothing
     written, replaced or removed on the volume afterwards reaches a visitor:
     a visitor can only ever see the defined content. The film is served like
-    the photographs, under the owner's 2026-11-02 decision on the platform's
-    zero-spend boundary for public video (issue #5).
+    the photographs under the platform's zero-spend policy for public
+    video (issue #5).
     `scripts/stage-media.sh` is the one way files reach that layout.
 12. **No secrets, no noncanonical personal data.** No credential, token,
     private host fact, private contact detail, or new personal data enters this
@@ -494,9 +494,8 @@ merges. No third distinct-context pass is required.
   coverage floor. When Dependabot splits a version-locked pair into
   separate PRs, one agent PR supersedes BOTH, bundling the pair AND fixing
   the root cause in the same commit with a `dependabot.yml` `groups:` stanza
-  scoped to that pair, so the split cannot recur; the precedents that
-  produced the rule are listed in `docs/agent-git-mechanics.md`. This
-  repository's Dependabot covers `github-actions` (the CodeQL action's
+  scoped to that pair. See `docs/agent-git-mechanics.md` for the grouping
+  used here. Dependabot covers `github-actions` (the CodeQL action's
   `init`/`analyze` pair grouped) and `gomod` only.
 - **Merge readiness.** Draft remains Draft until every check is successful at
   the exact head, the base equals current protected `main`, all discussions and
@@ -638,9 +637,8 @@ committer, on every outgoing commit — is exactly:
       # BROKEN whenever more than one ed25519 key is loaded
       -c user.signingkey="key::$(ssh-add -L | grep ssh-ed25519)"
 
-  `grep` matches EVERY ed25519 line, so `key::` receives a multi-line
-  value and signing fails on a malformed key — not an exotic setup, and
-  `docs/agent-git-mechanics.md` records how often it has bitten. Ask GitHub
+  Selecting every ed25519 key can produce a malformed multi-line value.
+  Use the helper below (see `docs/agent-git-mechanics.md`). Ask GitHub
   which key is registered for SIGNING, intersect that with what the agent
   actually holds, and require exactly one match. That selection names no key
   comment, no hostname, and no ordering, so it works unchanged from any
