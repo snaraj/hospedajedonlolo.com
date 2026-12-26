@@ -21,8 +21,8 @@ the owner. In order:
    mechanics"; know CI's pinned toolchain (Go 1.26.12 — the gate verifies
    it exactly). Go is the whole toolchain: there is no Node, no npm and no
    frontend build anywhere in this repository, and none may be added.
-4. Survey the live state yourself: `gh issue list`, `gh pr list` —
-   including the open-agent-PR count against the PR budget below.
+4. Run `gh issue list` and `gh pr list` to check for overlapping work
+   and dependencies. Independent PRs can proceed in parallel.
 5. Claim work through an issue, branch from `origin/main`, and follow
    "Working a change end to end".
 
@@ -472,8 +472,6 @@ merges. No third distinct-context pass is required.
   lanes with no owner relay. When a new model joins, its label — description "Authored by
   <model>" — is created in ALL THREE repositories before its first PR,
   per the one-taxonomy rule.
-- **PR budget.** At most 3 agent PRs open in this repository by default;
-  parallel pushes beyond that need explicit owner authorization first.
 - **Merge authority.** THE OWNER ALONE MERGES. Never merge, never
   self-approve, never treat a peer approval or a green check as
   authority, and never force-push a shared ref. Every PR opens as a
