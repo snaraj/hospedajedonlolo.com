@@ -43,8 +43,8 @@ has configured and observed all of these controls:
   maximum-drop threshold. These preview rules are retained, not silently
   discarded to fit a narrower API.
 
-The repository owner remains the only person who chooses squash or rebase and
-performs the merge. The settings receipt grants no merge authority.
+Requirement 2 of `AGENTS.md` says who merges and when. The merge is a squash or a
+rebase. The settings receipt grants no merge authority.
 
 ## Publication authority
 
@@ -359,7 +359,7 @@ make it and will not pretend to.
 The Main Worker gate retired with issue #190. After the final author push,
 exact-head adversarial approval, and green required checks, no further
 distinct-context receipt is required: the coordinator alone changes the
-Draft/Ready state, and the repository owner alone merges.
+Draft/Ready state and merges.
 
 GitHub documents the immutable-release control and its protected tag/asset
 behavior in [Immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases),
@@ -372,7 +372,7 @@ The current threat model is public source for a privately operated, single-owner
 homelab. Review this boundary before granting another collaborator, administrator,
 automation principal, or tenant access. An agent holding the owner's credentials
 has the owner's GitHub identity; these rules cannot distinguish that agent from
-an interactive owner. Agents still have no delegated merge authority.
+an interactive owner. Agents merge only under requirement 2 of `AGENTS.md`.
 
 `Protect-Main` is the one active repository-owned branch ruleset. It keeps
 every security check and signature requirement, denies creation, deletion and

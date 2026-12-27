@@ -59,12 +59,13 @@ Numbered for citation, repo-scoped, none negotiable in code:
    the WhatsApp (`https://wa.me`) and mail (`mailto:`) links are hand-offs the
    visitor starts, not loads. All three are declared in `compliance.json`, and
    nothing else may be added without a reviewed declaration there.
-2. **Owner-only merges; protected history.** Work lands through PRs into
-   `main`; the repository owner alone merges. An agent must NEVER merge,
-   auto-merge, squash,
-   rebase into, or push `main`; must never force-push or delete refs; and must
-   stop and question even a later request to do so. Tags exist only through
-   the release workflow.
+2. **Reviewed merges; protected history.** Work lands through PRs into
+   `main`; an agent working for the repository owner merges once an
+   independent APPROVE covers the exact head and every required check on
+   it is green. An agent must NEVER merge without both, enable auto-merge,
+   bypass a protection, rebase into or push `main`; must never force-push
+   or delete refs; and must stop and question even a later request to do
+   so. Tags exist only through the release workflow.
 3. **Commit-metadata privacy and attribution.** Commits are authored AND
    committed as the owner's GitHub noreply identity (both fields). No
    co-author trailers. Agent-authored commit messages and PR bodies end
@@ -325,8 +326,8 @@ step assumes a particular AI tool, and no vendor gets a different protocol.
 - **Security-surface changes** — request/input handling, authn/authz, CI
   workflows, chart/deploy, dependencies, secrets, signing/release
   machinery, binary or vendored assets — take focused tests, one full CI
-  cycle, live validation, ONE independent adversarial review, and owner
-  merge.
+  cycle, live validation, and ONE independent adversarial review.
+  Requirement 2 says who merges.
 - **Normal code changes** take focused tests and one full local gate; a
   live check only when runtime behavior changes; one review.
 - **Docs, comments, and formatting** run the relevant checks only; adversarial review is the coordinator's
@@ -373,7 +374,7 @@ Scratch cleanup: <disposable workspace and residue result>
 The verdict line may instead be exactly `VERDICT: REQUEST-CHANGES`. Any head
 change invalidates the receipt. The author replies with reproduction and repair
 evidence; a fresh independent context re-reviews the new exact head. If the
-owner merges first, record a post-merge audit and classify—not erase—the gap.
+PR merges first, record a post-merge audit and classify—not erase—the gap.
 
 **The review must:**
 
@@ -419,19 +420,19 @@ after an APPROVE verdict (or after findings are fixed and re-verified),
 and the evidence comment remains on the PR as the permanent record.
 
 A green check, a peer approval, or a ready state is evidence, never
-authority: the owner alone merges.
+authority by itself: a merge needs everything in requirement 2.
 
 ### After review, Ready
 
 Once the independent adversarial review has approved the exact final head and
-all required checks are green, the coordinator flips Ready and the owner
-merges. No third distinct-context pass is required.
+all required checks are green, the coordinator flips Ready and merges.
+No third distinct-context pass is required.
 
 ## GitHub conventions
 
 - **Issues first.** Substantive work is tracked as a labeled issue before or
   alongside its PR; PRs use an exact standalone `Closes #N` line for an issue
-  in the same repository so GitHub closes it only when the owner merges.
+  in the same repository so GitHub closes it only on the merge.
   Feature intake lands as a `features`-labeled issue with the architectural
   constraints stated, even when implementation waits.
 - **Labels.** One taxonomy, identical names/colors/meanings across all
@@ -453,7 +454,7 @@ merges. No third distinct-context pass is required.
   an explicit normal comment for issue-spec review until a separately approved
   issue-review label exists. It is a coordination signal only: never a
   substitute for draft/ready state, for the APPROVE verdict that flips a PR
-  ready, or for owner merge authority. Ordinary labels, body text, and
+  ready, or for the merge conditions in requirement 2. Ordinary labels, body text, and
   process comments are coordination signals, never security invariants;
   the App-posted exact-head review verdict — its posting actor and the
   head it binds — remains control evidence, alongside the signed-commit
@@ -472,8 +473,8 @@ merges. No third distinct-context pass is required.
   lanes with no owner relay. When a new model joins, its label — description "Authored by
   <model>" — is created in ALL THREE repositories before its first PR,
   per the one-taxonomy rule.
-- **Merge authority.** THE OWNER ALONE MERGES. Never merge, never
-  self-approve, never treat a peer approval or a green check as
+- **Merge authority.** Requirement 2 says who merges and when. Never
+  self-approve, never treat a peer approval or a green check alone as
   authority, and never force-push a shared ref. Every PR opens as a
   draft.
 - **Milestones.** Every PR and issue carries one. Release milestones close
@@ -481,7 +482,7 @@ merges. No third distinct-context pass is required.
 - **Assignee.** The owner is assignee on every PR and issue (authorship is
   already the owner's account by token identity).
 - **Linear history.** Merge commits are disabled in repository settings;
-  the owner merges by squash or rebase. The release contract accepts either
+  merge by squash or rebase. The release contract accepts either
   the one-commit squash range or a multi-commit rebase range and binds one
   release to its exact final tree. Branches auto-delete on merge; stale local
   branches are pruned as work lands. History is append-only and never rewritten.
@@ -545,7 +546,7 @@ vendor-specific tooling is present.
   command per "Commit identity mechanics", and one lane's config write poisons
   all of them. A branch checked out in any worktree cannot be deleted or
   checked out elsewhere; that lock marks live ownership.
-- **Clean only your own lane, and only after the owner merges.** Confirm the
+- **Clean only your own lane, and only after the merge.** Confirm the
   merge against the remote, then remove your worktree and delete your branch
   from the main checkout with `git worktree remove` and `git branch -d` — no
   `--force`, no `-D`. Those refusals are the safety net: a dirty tree or an
@@ -610,8 +611,8 @@ The complete delivery loop, each step gated by the sections around it:
    `Protect-Main` is the only active repository-owned branch ruleset (see
    release governance).
 8. **Owner comments** are handled per the owner review protocol below.
-9. **The owner merges.** Nothing you can do — approval, green checks,
-   ready state — substitutes for that.
+9. **Merge** once requirement 2 is met, by squash or rebase with the approved
+   head pinned, then read the result back from the remote.
 
 ## Commit identity mechanics
 
