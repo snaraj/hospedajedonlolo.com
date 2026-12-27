@@ -7396,11 +7396,13 @@ class GovernanceParityTests(unittest.TestCase):
             )[0]
         except IndexError as exc:
             raise ValueError("canonical Requirements section is missing") from exc
-        exact = "`main`; the repository owner alone merges."
+        exact = "`main`; an agent working for the repository owner merges once an"
         if requirements.count(exact) != 1:
-            raise ValueError("owner-only merge authority must use the exact role, not a personal name")
+            raise ValueError("merge authority must use the exact role, not a personal name")
         privacy_flat = " ".join(requirements.split())
         for token in (
+            "independent APPROVE covers the exact head and every required check on it is green",
+            "An agent must NEVER merge without both, enable auto-merge, bypass a protection",
             "No secrets, no noncanonical personal data",
             "already-public owner",
             "canonical attribution exceptions",
@@ -7408,7 +7410,7 @@ class GovernanceParityTests(unittest.TestCase):
             "Access control is always expressed by role",
         ):
             if token not in privacy_flat:
-                raise ValueError(f"privacy/attribution boundary lost: {token}")
+                raise ValueError(f"merge, privacy or attribution boundary lost: {token}")
         if "No secrets, no personal data." in requirements:
             raise ValueError("absolute no-personal-data claim contradicts canonical public attribution")
         if "PERSON_NAME_SENTINEL alone merges" in requirements:
@@ -7549,8 +7551,8 @@ class GovernanceParityTests(unittest.TestCase):
         canonical_section = (
             "Once the independent adversarial review has approved the exact "
             "final head and all required checks are green, the coordinator "
-            "flips Ready and the owner merges. No third distinct-context "
-            "pass is required."
+            "flips Ready and merges. No third distinct-context pass is "
+            "required."
         )
         try:
             section = agents.split("### After review, Ready", 1)[1].split(
@@ -7567,8 +7569,7 @@ class GovernanceParityTests(unittest.TestCase):
             "The Main Worker gate retired with issue #190. After the final "
             "author push, exact-head adversarial approval, and green required "
             "checks, no further distinct-context receipt is required: the "
-            "coordinator alone changes the Draft/Ready state, and the "
-            "repository owner alone merges."
+            "coordinator alone changes the Draft/Ready state and merges."
         )
         runbook_paragraphs = [" ".join(block.split()) for block in runbook.split("\n\n")]
         if canonical_runbook_paragraph not in runbook_paragraphs:
@@ -7606,13 +7607,13 @@ class GovernanceParityTests(unittest.TestCase):
                 ("**Verdict format** — posted as a normal PR comment",
                  "5b074e5bab48c010304cc700fc62e47d14e34769c7534255b0ed14451e09a1cd"),
                 ("A green check, a peer approval, or a ready state is evidence",
-                 "c174925d3033b05506dfaad7adbf36f51b0d2b14007090a38cd9ef8465e9f7f3"),
+                 "53006258511ff01d253837b4acef7dd0daffb48c6725bf7dda744b2682fd68e2"),
                 ("### After review, Ready (the heading)",
                  "8746155dd0c815012e6a09c3f159ebe5337426c6821c1c45a26023cafa6554f6"),
                 ("Once the independent adversarial review has approved (the rule)",
-                 "132d86d25ffe1a7cfb0d16c26c17c2768b417ab8e5bb5c2bc4bdd5d41a43306e"),
+                 "08e01483993209a4fa18ff051623b653ec746c43b9d9f392ecef7279fcdee0bb"),
                 ("- **`requires-review` — the review-readiness signal.**",
-                 "340084c93dd72dbd2f93440ccc1f68955f3ad911ff08cf2904be70e0ff5d5694"),
+                 "c09c06a7fd5513864cda9fec4774dfdd02fcc08ad7883c2b818afcdd7b0a7e9f"),
                 # Re-pinned for issue #343: the bullet no longer names the
                 # owner User's PR-only update exception, because the ruleset
                 # that carried it was retired on 2026-09-22. The Ready rule
@@ -7655,7 +7656,7 @@ class GovernanceParityTests(unittest.TestCase):
                 # reads "no-artifact change", the class's new name. That one
                 # word is the whole change; the Ready steps are unchanged.
                 ("1. **Claim the work.** (the delivery-loop numbered list)",
-                 "ee53e01f8f846f1983e12e5f844ef4a6697be3b1bfcce1322340da5d0d066201"),
+                 "013d83dc711e11d43948e1670bf74c961c41aacd51d31a3bb3f57d2695f69b45"),
                 ("Comments the owner leaves on PRs ARE code reviews",
                  "e8e6f2dd0c82a28a8c280cd1705002f4faf8d2e9aa81195df5466d6db83a871c"),
                 ("The full local gate does not substitute for the server boundary",
@@ -7677,7 +7678,7 @@ class GovernanceParityTests(unittest.TestCase):
                 ("The property is returned only at ruleset write-access-level",
                  "fbebe47bc7dfafbe7239d6f0db9f8e661ac56527edfb4561a99525d0ad5326f1"),
                 ("The Main Worker gate retired with issue #190 (the retirement paragraph)",
-                 "69aa791f7a6fc8e2c92a39b0579b3306949fd10d9bb4430647770de414d0b5ab"),
+                 "437fcaa29c248f32fa457aa5a672463924f57d8fab1748075fb0e8b1c7e9b4dd"),
             ),
         }
         for document_name, document in (
@@ -7706,13 +7707,22 @@ class GovernanceParityTests(unittest.TestCase):
                         f"pinned Ready region lost from {document_name}: {label!r}"
                     )
 
-    def test_owner_only_merge_requirement_rejects_the_personal_name_mutant(self):
+    def test_merge_requirement_rejects_weaker_and_personal_name_mutants(self):
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.require_owner_role_privacy(agents)
-        exact = "`main`; the repository owner alone merges."
+        exact = "`main`; an agent working for the repository owner merges once an"
         mutant = agents.replace(exact, "`main`; PERSON_NAME_SENTINEL alone merges.", 1)
         with self.assertRaises(ValueError):
             self.require_owner_role_privacy(mutant)
+        for clause, weaker in (
+            ("independent APPROVE covers the exact head and every", "maintainer agrees and every"),
+            ("covers the exact head and every required check on\n   it is green.", "covers the exact head."),
+            ("NEVER merge without both, enable auto-merge,", "NEVER enable auto-merge,"),
+            ("bypass a protection, rebase", "rebase"),
+        ):
+            self.assertEqual(agents.count(clause), 1)
+            with self.subTest(weaker=clause), self.assertRaises(ValueError):
+                self.require_owner_role_privacy(agents.replace(clause, weaker, 1))
         for token in (
             "canonical attribution exceptions",
             "never expand them or use a personal name",
@@ -8218,7 +8228,7 @@ class GovernanceParityTests(unittest.TestCase):
             ("runbook", "no further"),
             ("runbook", "distinct-context receipt"),
             ("runbook", "Draft/Ready state"),
-            ("runbook", "repository owner alone merges"),
+            ("runbook", "coordinator alone changes"),
         ):
             changed = {"agents": agents, "template": template, "runbook": runbook}
             if owner == "agents":
@@ -8255,12 +8265,12 @@ class GovernanceParityTests(unittest.TestCase):
         self.assertNotEqual(contradiction, agents)
         with self.subTest(contradiction="agents"), self.assertRaises(ValueError):
             self.require_ready_flip_governance(contradiction, template, runbook)
-        anchor = "Draft/Ready state, and the repository owner alone merges."
+        anchor = "Draft/Ready state and merges."
         self.assertEqual(runbook.count(anchor), 1)
         runbook_contradiction = runbook.replace(
             anchor,
-            anchor + " The coordinator may publish without the owner when "
-            "every check is green.",
+            anchor + " The coordinator may also merge before every required "
+            "check is green.",
             1,
         )
         self.assertNotEqual(runbook_contradiction, runbook)
