@@ -7396,13 +7396,8 @@ class GovernanceParityTests(unittest.TestCase):
             )[0]
         except IndexError as exc:
             raise ValueError("canonical Requirements section is missing") from exc
-        exact = "`main`; an agent working for the repository owner merges once an"
-        if requirements.count(exact) != 1:
-            raise ValueError("merge authority must use the exact role, not a personal name")
         privacy_flat = " ".join(requirements.split())
         for token in (
-            "independent APPROVE covers the exact head and every required check on it is green",
-            "An agent must NEVER merge without both, enable auto-merge, bypass a protection",
             "No secrets, no noncanonical personal data",
             "already-public owner",
             "canonical attribution exceptions",
@@ -7410,11 +7405,41 @@ class GovernanceParityTests(unittest.TestCase):
             "Access control is always expressed by role",
         ):
             if token not in privacy_flat:
-                raise ValueError(f"merge, privacy or attribution boundary lost: {token}")
+                raise ValueError(f"privacy/attribution boundary lost: {token}")
         if "No secrets, no personal data." in requirements:
             raise ValueError("absolute no-personal-data claim contradicts canonical public attribution")
-        if "PERSON_NAME_SENTINEL alone merges" in requirements:
-            raise ValueError("canonical merge authority contains a personal-name regression")
+
+    MERGE_RULE = (
+        "2. **Reviewed merges; protected history.** Work lands through PRs into "
+        "`main`; an agent working for the repository owner merges once an "
+        "independent APPROVE covers the exact head and every required check on "
+        "it is green. An agent must NEVER merge without both, enable auto-merge, "
+        "bypass a protection, rebase into or push `main`; must never force-push "
+        "or delete refs; and must stop and question even a later request to do "
+        "so. Tags exist only through the release workflow."
+    )
+
+    @classmethod
+    def require_one_merge_rule(cls, agents: str, runbook: str) -> None:
+        """Requirement 2 is closed: one added, changed or missing word fails.
+
+        No other sentence may hand the merge to someone else. Line breaks do
+        not hide one: the text is compared with its whitespace normalized.
+        """
+        rule = re.search(
+            r"^2\. .*?(?=^3\. )", agents.partition("## Requirements")[2], re.M | re.S
+        )
+        if rule is None or " ".join(rule.group().split()) != cls.MERGE_RULE:
+            raise ValueError("requirement 2 is not the closed merge rule")
+        for name, text in (("AGENTS.md", agents), ("release runbook", runbook)):
+            flat = " ".join(text.split()).replace(cls.MERGE_RULE, "")
+            rival = re.search(
+                r"owner(?:-only| alone)? merge|merged by the (?:repository )?owner",
+                flat,
+                re.IGNORECASE,
+            )
+            if rival:
+                raise ValueError(f"{name} names another merger: {rival.group()!r}")
 
     @staticmethod
     def require_two_denial_modes(agents: str) -> str:
@@ -7707,22 +7732,32 @@ class GovernanceParityTests(unittest.TestCase):
                         f"pinned Ready region lost from {document_name}: {label!r}"
                     )
 
-    def test_merge_requirement_rejects_weaker_and_personal_name_mutants(self):
+    def test_the_merge_rule_is_closed_and_has_no_rival(self):
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        runbook = (ROOT / "docs" / "release-governance.md").read_text(encoding="utf-8")
+        self.require_one_merge_rule(agents, runbook)
+        for case, old, new in (
+            ("no approval", "independent APPROVE covers", "independent reader saw"),
+            ("no checks", " and every required check on\n   it is green.", "."),
+            ("either is enough", "NEVER merge without both,", "NEVER merge without either,"),
+            ("bypass allowed", "bypass a protection, ", ""),
+            ("exception on request", "merges once an\n", "merges once an owner asks, even before an\n"),
+            ("another role", "an agent working for the repository owner merges", "any contributor merges"),
+            ("a personal name", "the repository owner merges once", "PERSON_NAME_SENTINEL merges once"),
+        ):
+            with self.subTest(case=case):
+                self.assertEqual(agents.count(old), 1)
+                with self.assertRaisesRegex(ValueError, "closed merge rule"):
+                    self.require_one_merge_rule(agents.replace(old, new), runbook)
+        rival = "\nThe repository owner\nalone merges.\n"
+        with self.assertRaisesRegex(ValueError, "AGENTS.md names another merger"):
+            self.require_one_merge_rule(agents + rival, runbook)
+        with self.assertRaisesRegex(ValueError, "release runbook names another merger"):
+            self.require_one_merge_rule(agents, runbook + rival)
+
+    def test_privacy_boundary_rejects_every_deletion(self):
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         self.require_owner_role_privacy(agents)
-        exact = "`main`; an agent working for the repository owner merges once an"
-        mutant = agents.replace(exact, "`main`; PERSON_NAME_SENTINEL alone merges.", 1)
-        with self.assertRaises(ValueError):
-            self.require_owner_role_privacy(mutant)
-        for clause, weaker in (
-            ("independent APPROVE covers the exact head and every", "maintainer agrees and every"),
-            ("covers the exact head and every required check on\n   it is green.", "covers the exact head."),
-            ("NEVER merge without both, enable auto-merge,", "NEVER enable auto-merge,"),
-            ("bypass a protection, rebase", "rebase"),
-        ):
-            self.assertEqual(agents.count(clause), 1)
-            with self.subTest(weaker=clause), self.assertRaises(ValueError):
-                self.require_owner_role_privacy(agents.replace(clause, weaker, 1))
         for token in (
             "canonical attribution exceptions",
             "never expand them or use a personal name",

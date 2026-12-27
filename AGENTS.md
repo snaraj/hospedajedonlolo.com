@@ -326,8 +326,8 @@ step assumes a particular AI tool, and no vendor gets a different protocol.
 - **Security-surface changes** — request/input handling, authn/authz, CI
   workflows, chart/deploy, dependencies, secrets, signing/release
   machinery, binary or vendored assets — take focused tests, one full CI
-  cycle, live validation, ONE independent adversarial review, and owner
-  merge.
+  cycle, live validation, and ONE independent adversarial review.
+  Requirement 2 says who merges.
 - **Normal code changes** take focused tests and one full local gate; a
   live check only when runtime behavior changes; one review.
 - **Docs, comments, and formatting** run the relevant checks only; adversarial review is the coordinator's
