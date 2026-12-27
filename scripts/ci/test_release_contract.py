@@ -7437,7 +7437,7 @@ class GovernanceParityTests(unittest.TestCase):
     def require_one_merge_rule(cls, root: Path) -> None:
         """AGENTS.md and the runbook say who merges in these words, without the retired ones.
 
-        Whitespace is normalized, so a line break hides nothing. Requirement 2
+        Line breaks and capitals hide nothing in the retired ones. Requirement 2
         is pinned up to the start of requirement 3, so an exception inserted
         into it or after it fails. This knows the listed sentences, not English.
         """
@@ -7445,10 +7445,10 @@ class GovernanceParityTests(unittest.TestCase):
             flat = " ".join((root / name).read_text(encoding="utf-8").split())
             for pin in pins:
                 if flat.count(pin) != 1:
-                    raise ValueError(f"{name} lost merge text: {pin[:60]!r}")
+                    raise ValueError(f"{name} must say this once: {pin[:60]!r}")
                 flat = flat.replace(pin, "")
             for phrase in cls.RETIRED_MERGE_TEXT:
-                if phrase in flat:
+                if phrase.casefold() in flat.casefold():
                     raise ValueError(f"{name} names another merger: {phrase!r}")
 
     @staticmethod
@@ -7771,13 +7771,15 @@ class GovernanceParityTests(unittest.TestCase):
             ("AGENTS.md", "  Requirement 2 says who merges.\n", ""),
             (guide, "Requirement 2 of `AGENTS.md` says who merges and when.", ""),
             (guide, "Agents merge only under requirement 2 of `AGENTS.md`.", ""),
+            (guide, "\n## Publication authority", "\nAgents merge only under requirement 2 of `AGENTS.md`.\n\n## Publication authority"),
         ):
             with self.subTest(changed=old):
                 self.assertEqual(documents[name].count(old), 1)
-                with self.assertRaisesRegex(ValueError, "lost merge text"):
+                with self.assertRaisesRegex(ValueError, "must say this once"):
                     check(name, documents[name].replace(old, new))
         for name, sentence in (
             ("AGENTS.md", "ONE independent adversarial review, and owner\n  merge."),
+            ("AGENTS.md", "- **Merge authority.** THE OWNER ALONE MERGES. Never merge, never\n  self-approve."),
             ("AGENTS.md", "PERSON_NAME_SENTINEL alone merges."),
             (guide, "The repository owner\nalone merges."),
             (guide, "The owner is the only person who chooses squash or rebase and\nperforms the merge."),
